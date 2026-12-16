@@ -16,6 +16,15 @@
 {%- assign weekly = weekly | default: data.weekly -%}
 {%- assign has_weekly = hasWeekly | default: data.hasWeekly -%}
 
+{%- comment -%}
+  Today's date in the TRMNL account's timezone, at render time. A plain
+  `"now" | date` renders in server time (UTC), which shows tomorrow's date
+  on evening refreshes in the Americas. `days_ago` is a TRMNL Liquid filter
+  that returns today's date (minus N days) in the given IANA zone.
+{%- endcomment -%}
+{%- assign user_time_zone = trmnl.user.time_zone_iana | default: "Etc/UTC" -%}
+{%- assign today_label = 0 | days_ago: user_time_zone | date: "%b %-d" -%}
+
 {%- assign week_range = "" -%}
 {%- if weekly.mondayDate and weekly.sundayDate -%}
   {%- assign monday_label = weekly.mondayDate | date: "%b %-d" -%}
@@ -54,7 +63,7 @@
 <div class="title_bar">
   <img class="image" src="data:image/svg+xml;base64,{{ title_bar_icon }}">
   <span class="title">Strava Stats</span>
-  <span class="instance">{{ "now" | date: "%b %-d" }}</span>
+  <span class="instance">{{ today_label }}</span>
 </div>
 {%- endcapture -%}
 

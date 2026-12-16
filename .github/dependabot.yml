@@ -1,0 +1,14 @@
+version: 2
+updates:
+  # Only ecosystem with pinned versions in this repo: the actions used in
+  # .github/workflows/trmnl.yml (actions/checkout, ruby/setup-ruby).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: ci

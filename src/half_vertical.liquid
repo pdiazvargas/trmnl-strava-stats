@@ -4,11 +4,11 @@
   {% if has_most_recent %}
     <div class="flex flex--col gap--xsmall w--full">
       <span class="title title--small">{{ most_recent.name | truncate: 22 }}</span>
-      <span class="label label--small label--gray">{{ most_recent_date_label }}</span>
+      <span class="label label--small label--gray 1bit:text--black">{{ most_recent_date_label }}</span>
     </div>
     <div class="flex flex--row flex--center-y gap--small w--full">
       <span class="value value--small value--tnums">{{ most_recent.distance }}</span>
-      <span class="label label--small label--gray">{{ most_recent.movingTime }} · {{ most_recent.elevationGain }} gain</span>
+      <span class="label label--small label--gray 1bit:text--black">{{ most_recent.movingTime }} · {{ most_recent.elevationGain }} gain</span>
     </div>
   {% else %}
     <span class="label label--gray">No rides yet</span>

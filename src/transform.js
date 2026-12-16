@@ -92,6 +92,15 @@ async function run(input) {
     }
   }
 
+  // Local-preview hook only: .trmnlp.yml sets a top-level `preview_now`
+  // (ISO timestamp) so "this week" lines up with its fixed mock rides no
+  // matter when `trmnlp serve` is run. A live Strava poll never has this
+  // key, so in production this is always the wall clock.
+  function currentTime() {
+    const pinned = input?.preview_now ? new Date(input.preview_now) : null;
+    return pinned && !Number.isNaN(pinned.getTime()) ? pinned : new Date();
+  }
+
   // Monday–Sunday week window containing `now`, as inclusive YYYY-MM-DD
   // bounds. Activities are bucketed by comparing the date portion of their
   // own `start_date_local` string against these bounds (not a UTC-instant
@@ -141,9 +150,12 @@ async function run(input) {
     return `${Math.round(metersToFeet(meters))} ft`;
   }
 
+  // Round to whole minutes *before* splitting into hours/minutes, so e.g.
+  // 3599s reads "1h 00m" rather than "60m" (and 7170s "2h 00m", not "1h 60m").
   function formatDuration(totalSeconds) {
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.round((totalSeconds % 3600) / 60);
+    const totalMinutes = Math.round(totalSeconds / 60);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
     if (hours > 0) return `${hours}h ${String(minutes).padStart(2, "0")}m`;
     return `${minutes}m`;
   }
@@ -173,18 +185,20 @@ async function run(input) {
   const distanceUnit = customField("distance_unit", "Miles");
   const activities = activitiesFromInput(input);
 
-  // Rides only, per plugin scope — excludes VirtualRide, EBikeRide,
-  // Handcycle, etc. `sport_type` is Strava's current field; the older
-  // `type` field is being phased out and collapses some of those
-  // categories together, so `sport_type` is the more precise filter.
+  // Outdoor, human-powered rides only, per plugin scope: road, gravel and
+  // mountain bike rides count; VirtualRide, EBikeRide, EMountainBikeRide,
+  // Handcycle, Velomobile, etc. don't. `sport_type` is Strava's current
+  // field; the older `type` field collapses GravelRide/MountainBikeRide
+  // into "Ride" and VirtualRide etc. in with them, so it can't make this cut.
+  const RIDE_SPORT_TYPES = new Set(["Ride", "GravelRide", "MountainBikeRide"]);
   const rides = activities
-    .filter((a) => a && a.sport_type === "Ride")
+    .filter((a) => a && RIDE_SPORT_TYPES.has(a.sport_type))
     .sort((a, b) => new Date(b.start_date_local) - new Date(a.start_date_local));
 
   const mostRecentRaw = rides[0] || null;
   const mostRecent = mostRecentRaw ? mapRide(mostRecentRaw, distanceUnit) : null;
 
-  const now = new Date();
+  const now = currentTime();
   const timeZone = ianaFromStravaTimezone(mostRecentRaw?.timezone);
   const { mondayKey, sundayKey } = currentWeekBounds(now, timeZone);
 
@@ -204,10 +218,10 @@ async function run(input) {
   );
 
   // One slot per Mon–Sun calendar day, in calendar order (Monday first),
-  // matching the Mon–Sun week_range label, so the weekly table always shows
-  // all 7 days — including rest days — rather than only the days a ride
-  // happened. A day with more than one ride collapses into a single
-  // combined row rather than expanding the table past 7 rows.
+  // matching the Mon–Sun week_range label, so the weekly bar chart always
+  // shows all 7 days — including rest days — rather than only the days a
+  // ride happened. A day with more than one ride collapses into a single
+  // combined bar rather than expanding the chart past 7 rows.
   const ridesByDate = {};
   for (const a of weekRides) {
     const key = String(a.start_date_local).slice(0, 10);
