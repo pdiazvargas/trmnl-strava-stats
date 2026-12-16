@@ -6,7 +6,7 @@
       {% if has_most_recent %}
         <div class="flex flex--col gap--xsmall">
           <span class="title title--small">{{ most_recent.name | truncate: 28 }}</span>
-          <span class="label label--small label--gray">{{ most_recent_date_label }}</span>
+          <span class="label label--small label--gray 1bit:text--black">{{ most_recent_date_label }}</span>
         </div>
         <span class="value value--large value--tnums">{{ most_recent.distance }}</span>
 
@@ -42,20 +42,26 @@
 
     <div class="col--span-7 flex flex--col gap--small portrait:col--span-1">
       <span class="label label--filled no-shrink">THIS WEEK · {{ week_range }}</span>
-      <div class="flex flex--col gap--small w--full grow" style="justify-content: center;">
+      {%- comment -%}
+        One framework progress bar per day, scaled to the week's longest
+        day. Only the fill width is an inline style (TRMNL lint caps inline
+        declarations at 6); everything else is framework classes.
+      {%- endcomment -%}
+      <div class="flex flex--col flex--center-y gap--small w--full grow">
         {% assign day_distances = weekly.days | map: "distanceValue" | sort %}
         {% assign max_distance = day_distances | last %}
         {% for day in weekly.days %}
           <div class="flex flex--row flex--center-y gap--small w--full">
-            <span class="label label--small {% unless day.hasRide %}text--gray-25{% endunless %}" style="width: 34px;">{{ day.dayLabel | upcase }}</span>
-            <div style="position: relative; flex: 1 1 auto; height: 20px;">
-              <div style="position: absolute; left: 0; right: 0; top: 9px; height: 2px; background-image: repeating-linear-gradient(to right, #ccc 0 3px, transparent 3px 6px);"></div>
-              {% if day.hasRide and max_distance > 0 %}
-                {% assign bar_pct = day.distanceValue | times: 100.0 | divided_by: max_distance %}
-                <div style="position: absolute; left: 0; top: 2px; height: 16px; width: {{ bar_pct | round: 1 }}%; background: #000; border-radius: 2px;"></div>
-              {% endif %}
+            <span class="label label--small w--9 {% unless day.hasRide %}text--gray-25 1bit:text--black{% endunless %}">{{ day.dayLabel | upcase }}</span>
+            <div class="progress-bar progress-bar--small grow">
+              <div class="track">
+                {% if day.hasRide and max_distance > 0 %}
+                  {% assign bar_pct = day.distanceValue | times: 100.0 | divided_by: max_distance %}
+                  <div class="fill" style="width: {{ bar_pct | round: 1 }}%;"></div>
+                {% endif %}
+              </div>
             </div>
-            <span class="label label--small {% unless day.hasRide %}text--gray-25{% endunless %}" style="width: 60px; text-align: right;">{% if day.hasRide %}{{ day.distance }}{% else %}—{% endif %}</span>
+            <span class="label label--small w--16 text--right {% unless day.hasRide %}text--gray-25 1bit:text--black{% endunless %}">{% if day.hasRide %}{{ day.distance }}{% else %}—{% endif %}</span>
           </div>
         {% endfor %}
       </div>
