@@ -2,7 +2,7 @@
 
 **Status: functional, OAuth verified against live Strava data, pushed to TRMNL** (plugin id `444560`).
 
-A [TRMNL](https://usetrmnl.com) private plugin that shows your most recent ride and a Monday–Sunday weekly cycling summary, pulled from [Strava](https://www.strava.com). Rides only — no runs, swims, or other activity types. Sibling to the [`vuelta-a-espana-classification`](../vuelta-a-espana-classification) and [`vuelta-a-espana-stages`](../vuelta-a-espana-stages) plugins.
+A [TRMNL](https://usetrmnl.com) private plugin that shows your most recent ride and a Monday–Sunday weekly cycling summary, pulled from [Strava](https://www.strava.com). Outdoor rides only (road, gravel, and mountain bike) — no virtual/e-bike rides, runs, swims, or other activity types. Sibling to the [`vuelta-a-espana-classification`](../vuelta-a-espana-classification) and [`vuelta-a-espana-stages`](../vuelta-a-espana-stages) plugins.
 
 ![Full layout preview](docs/screenshot-full.png)
 
@@ -10,7 +10,7 @@ A [TRMNL](https://usetrmnl.com) private plugin that shows your most recent ride 
 
 TRMNL polls `GET https://www.strava.com/api/v3/athlete/activities?per_page=30` with `Authorization: Bearer {{ oauth_access_token }}` (OAuth2, standard Strava endpoints — `/oauth/authorize` + `/oauth/token`, scopes `read,activity:read_all`). `src/transform.js` then shrinks that raw response down to just the most recent ride and the current Mon–Sun weekly totals, since a full activities page can exceed TRMNL's 100kb direct-merge cap on its own — see [Parsing plugins with the sandbox runtime](https://help.trmnl.com/en/articles/12996946-parsing-plugins-with-the-sandbox-runtime). The four Liquid templates in `src/` render that shaped data. No separate backend required.
 
-The "current week" is Monday–Sunday in the athlete's own timezone, inferred from the most recent ride's Strava `timezone` field (no extra `/athlete` profile fetch needed).
+The "current week" is Monday–Sunday in the athlete's own timezone, inferred from the most recent ride's Strava `timezone` field (no extra `/athlete` profile fetch needed). The title bar date uses the TRMNL account's timezone (`trmnl.user.time_zone_iana`), not server UTC.
 
 ### OAuth setup notes
 
@@ -24,7 +24,7 @@ Requires Docker:
 ./bin/trmnlp serve
 ```
 
-Then open `http://localhost:4567`. `.trmnlp.yml` ships with mock ride/weekly data (shaped like `transform.js`'s actual return value) so the preview works without a live OAuth connection.
+Then open `http://localhost:4567`. `.trmnlp.yml` ships with mock rides shaped like Strava's raw `/athlete/activities` response, so the preview runs `transform.js` end to end without a live OAuth connection. It also sets a preview-only `preview_now` timestamp that pins "this week" to the mock rides' week, so the chart isn't empty when you preview months later.
 
 ## Deploying to TRMNL
 

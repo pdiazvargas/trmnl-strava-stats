@@ -6,6 +6,9 @@ watch:
   - .trmnlp.yml
   - src
 
+# timezone for the mock trmnl.user namespace (drives the title bar date)
+time_zone: America/New_York
+
 # values of custom fields (defined in src/settings.yml)
 custom_fields:
   distance_unit: Miles
@@ -18,8 +21,14 @@ custom_fields:
 # This is real ride data (pulled from the connected Strava account) shaped
 # like Strava's raw /athlete/activities response, so it exercises transform.js
 # itself — not just the Liquid templates — the same as a live poll would.
+#
+# `preview_now` pins transform.js's notion of "now" to the day of the newest
+# mock ride, so "this week" (Mon Aug 17 – Sun Aug 23) always has rides to
+# show no matter when the preview is run. Preview-only: a live poll never
+# carries this key. Bump it alongside the mock data if you refresh it.
 variables:
   trmnl: {}
+  preview_now: "2026-08-22T12:00:00-04:00"
   data:
     - id: "19753153227"
       name: Morning Ride
