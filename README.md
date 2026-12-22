@@ -30,6 +30,14 @@ Then open `http://localhost:4567`. `.trmnlp.yml` ships with mock rides shaped li
 
 Pushed once manually — plugin id `444560` ([dashboard](https://trmnl.com/plugin_settings/444560/edit)). CI (`.github/workflows/trmnl.yml`) re-pushes on every merge to `main`, gated behind `trmnlp lint`; it needs a `TRMNL_API_KEY` repo secret to do that. Not yet added to a device playlist.
 
+### Rotating credentials
+
+Credentials were last rotated on 2026-12-22, after TRMNL's December 2026 security incident. To rotate them again:
+
+1. **Strava client secret**: generate a new one at [strava.com/settings/api](https://www.strava.com/settings/api), then paste it into the plugin's OAuth config on TRMNL.
+2. **Strava tokens**: revoke the app at [strava.com/settings/apps](https://www.strava.com/settings/apps), then reconnect Strava from the plugin settings.
+3. **TRMNL API key**: generate a new one in your TRMNL account, then update the `TRMNL_API_KEY` repo secret (`gh secret set TRMNL_API_KEY`). The next merge to `main` checks it.
+
 ## Disclaimer
 
 Not affiliated with, endorsed by, or sponsored by Strava.
